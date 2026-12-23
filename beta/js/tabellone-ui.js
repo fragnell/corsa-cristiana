@@ -16,6 +16,7 @@ import { leggiMemoriaRotazione, numeroNuovaPartita, segnaDomandaUscita } from '.
 import { mostraCarta, nascondiCarta, mostraCartaEAspettaScelta, chiediEsitoProvaVincolo, chiediConfermaJunior, DURATA_FINESTRA_CAMBIA_S, impostaProtagonista, avviaTempoRisposta } from './carta-ui.js';
 import { testoSpostamento } from './carta-logica.js';
 import { annuncia } from './annuncio-ui.js';
+import { cambiDaAnnunciare } from './identita-telefono.js';
 import { avviaDimensioneTesto } from './dimensione-testo.js';
 import { mostraCelebrazione } from './vittoria-ui.js';
 import { esci } from './accesso.js';
@@ -38,6 +39,7 @@ import {
   aggiungiRispostaACarta,
   rifiutaJuniorInLobby,
   ascoltaPresenza,
+  ascoltaTelefoni,
   ascoltaAbbandoni,
   registraEsitoConoscenza,
   registraPartitaConclusa,
@@ -738,6 +740,20 @@ function avviaVistaLobby() {
 
 function configuraAscoltatoriDiPartita() {
   ascoltaPresenza(codicePartita, (presenza) => { presenzaGiocatori = presenza; });
+
+  // "Un giocatore, un telefono" (identita-telefono.js): quando qualcuno comincia a giocare da un telefono
+  // che non e' il suo, lo si dice a tutti. Chi rientra dal proprio telefono non viene annunciato. La prima
+  // lettura serve solo a sapere com'erano le cose (anche quando il tabellone riprende una partita).
+  let telefoniVisti = null;
+  ascoltaTelefoni(codicePartita, (telefoni) => {
+    if (telefoniVisti !== null) {
+      cambiDaAnnunciare(telefoniVisti, telefoni).forEach(id => {
+        const giocatore = stato && stato.giocatori[Number(id)];
+        if (giocatore && !giocatore.abbandonato) annuncia(`📱 ${giocatore.nome} ora gioca da un altro telefono`, 'info');
+      });
+    }
+    telefoniVisti = telefoni;
+  });
 
   ascoltaAbbandoni(codicePartita, (abbandoni) => {
     let cambiato = false;

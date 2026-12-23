@@ -208,13 +208,59 @@ export async function unisciti(codicePartita, nome, colore, junior) {
 // sempre per sapere quando la connessione è (ri)stabilita — così, anche
 // se la connessione cade e poi torna, il segnale si registra di nuovo da
 // solo, senza bisogno di ricordarsene altrove.
+//
+// Restituisce una funzione che spegne il segnale: serve quando un altro telefono (o un'altra scheda)
+// prende il posto di questo giocatore — da li' in poi questa pagina non deve piu' dire "sono qui",
+// ne' segnare "scollegato" quando si chiude (il giocatore e' collegato, dall'altro telefono).
+// Se invece il segnale diventa "scollegato" mentre questa pagina e' collegata (succede se il telefono
+// sostituito si scollega dopo), lo si rimette subito a posto.
 export function impostaPresenza(codicePartita, giocatoreId) {
   const percorsoPresenza = ref(db, `partite/${codicePartita}/presenza/${giocatoreId}`);
-  onValue(ref(db, '.info/connected'), (istantanea) => {
-    if (istantanea.val() === true) {
+  let collegato = false;
+  const staccaConnessione = onValue(ref(db, '.info/connected'), (istantanea) => {
+    collegato = istantanea.val() === true;
+    if (collegato) {
       onDisconnect(percorsoPresenza).set(false);
       set(percorsoPresenza, true);
     }
+  });
+  const staccaControllo = onValue(percorsoPresenza, (istantanea) => {
+    if (collegato && istantanea.val() === false) set(percorsoPresenza, true);
+  });
+  return () => {
+    staccaConnessione();
+    staccaControllo();
+    onDisconnect(percorsoPresenza).cancel().catch(() => {});
+  };
+}
+
+// --- Un giocatore, un telefono (vedi identita-telefono.js) ---
+
+export async function leggiTelefoniEPresenza(codicePartita) {
+  const [telefoni, presenza] = await Promise.all([
+    get(ref(db, `partite/${codicePartita}/telefoni`)),
+    get(ref(db, `partite/${codicePartita}/presenza`))
+  ]);
+  return { telefoni: telefoni.val() || {}, presenza: presenza.val() || {} };
+}
+
+// Da adesso questo giocatore gioca da questo telefono (e da questa scheda). Il "proprietario" (il
+// telefono con cui ci si e' registrati) si scrive solo la prima volta e poi non cambia piu'.
+export function occupaGiocatore(codicePartita, giocatoreId, { dispositivo, sessione, diventaProprietario }) {
+  const dati = { dispositivo, sessione, quando: oraServer() };
+  if (diventaProprietario) dati.proprietario = dispositivo;
+  return update(ref(db, `partite/${codicePartita}/telefoni/${giocatoreId}`), dati);
+}
+
+export function ascoltaTelefono(codicePartita, giocatoreId, callback) {
+  return onValue(ref(db, `partite/${codicePartita}/telefoni/${giocatoreId}`), (istantanea) => {
+    callback(istantanea.val());
+  });
+}
+
+export function ascoltaTelefoni(codicePartita, callback) {
+  return onValue(ref(db, `partite/${codicePartita}/telefoni`), (istantanea) => {
+    callback(istantanea.val() || {});
   });
 }
 

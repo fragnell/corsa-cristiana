@@ -48,6 +48,9 @@
         <div id="passo-rientro" class="nascosta">
           <p>Questa partita è già in corso. Chi sei?</p>
           <div id="lista-rientro"></div>
+          <p id="messaggio-rientro" role="status" aria-live="polite"></p>
+          <!-- "Un giocatore, un telefono" (js/identita-telefono.js) -->
+          <p id="nota-rientro" class="nota-rientro nascosta">Chi sta già giocando da un altro telefono non si può scegliere. Se hai cambiato telefono, chiudi la pagina del gioco su quello vecchio (o, se è spento, aspetta un minuto): il tuo nome si sblocca da solo.</p>
         </div>
 
         <div id="passo-registrazione" class="nascosta">
@@ -100,6 +103,16 @@
       <div id="messaggio-abbandonato" class="nascosta">
         <h2>Hai abbandonato la partita</h2>
         <p>Puoi chiudere questa pagina.</p>
+      </div>
+
+      <!-- Il giocatore e' passato a un altro telefono: da qui non si gioca piu' (js/identita-telefono.js).
+           Copre tutta la pagina, anche una prova COLLABORIAMO in corso. -->
+      <div id="vista-altro-telefono" class="nascosta" role="alertdialog" aria-labelledby="altro-telefono-titolo">
+        <div class="altro-telefono-riquadro">
+          <h2 id="altro-telefono-titolo"></h2>
+          <p id="altro-telefono-testo"></p>
+          <button type="button" id="btn-gioca-da-qui" class="nascosta">📱 Gioca da questo telefono</button>
+        </div>
       </div>
 
     </div>

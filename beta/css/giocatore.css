@@ -578,3 +578,99 @@ button {
 .altre-prove-riga + .altre-prove-riga {
   margin-top: 0.3rem;
 }
+
+/* --- "Un giocatore, un telefono" (js/identita-telefono.js) --- */
+
+/* nella lista "Chi sei?": chi sta gia' giocando da un altro telefono non si puo' scegliere */
+.bottone-rientro {
+  flex-wrap: wrap;
+}
+
+/* il colore della pedina accanto al nome (lo stile c'era solo nel tabellone) */
+.bottone-rientro .pallino-lista {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
+}
+
+.bottone-rientro-occupato {
+  opacity: 0.55;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.bottone-rientro-nota {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: #666;
+  text-align: left;
+  padding-left: 1.6rem;
+}
+
+#messaggio-rientro:empty {
+  display: none;
+}
+
+#messaggio-rientro {
+  color: #b23a2b;
+  font-weight: bold;
+}
+
+.nota-rientro {
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.4;
+}
+
+/* il giocatore e' passato a un altro telefono: copre tutta la pagina (anche COLLABORIAMO, che sta a 320) */
+#vista-altro-telefono {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  background: rgba(20, 30, 40, 0.92);
+}
+
+#vista-altro-telefono.nascosta {
+  display: none;
+}
+
+.altro-telefono-riquadro {
+  background: #fffdf6;
+  border-radius: 16px;
+  padding: 1.4rem 1.2rem;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.altro-telefono-riquadro h2 {
+  font-size: 1.3rem;
+  margin: 0 0 0.8rem;
+}
+
+.altro-telefono-riquadro p {
+  line-height: 1.45;
+  margin: 0 0 1rem;
+}
+
+#btn-gioca-da-qui {
+  font-size: 1.1rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 999px;
+  border: none;
+  background: #1b5e20;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#btn-gioca-da-qui:disabled {
+  opacity: 0.6;
+}
